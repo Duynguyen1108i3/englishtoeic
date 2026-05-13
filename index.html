@@ -1,0 +1,587 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bảng Phân Loại Phụ Âm Tiếng Anh Tương Tác</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Inter', sans-serif; background-color: #f8fafc; }
+        .phoneme-btn { transition: all 0.2s ease-in-out; }
+        .phoneme-btn:hover { transform: translateY(-2px); box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06); }
+        .phoneme-btn.active-voiceless { background-color: #3b82f6; color: white; border-color: #3b82f6; }
+        .phoneme-btn.active-voiced { background-color: #f97316; color: white; border-color: #f97316; }
+        
+        /* Custom scrollbar for detail panel */
+        .detail-scroll::-webkit-scrollbar { width: 6px; }
+        .detail-scroll::-webkit-scrollbar-track { background: transparent; }
+        .detail-scroll::-webkit-scrollbar-thumb { background-color: #cbd5e1; border-radius: 10px; }
+    </style>
+</head>
+<body class="text-slate-800 h-screen flex flex-col">
+
+<header class="bg-white shadow-sm border-b border-slate-200 py-4 px-6 sticky top-0 z-10 flex-shrink-0">
+    <div class="max-w-7xl mx-auto flex flex-col md:flex-row justify-between items-center gap-4">
+        <div>
+            <h1 class="text-2xl font-bold text-slate-900">Khám Phá Phụ Âm Tiếng Anh</h1>
+            <p class="text-sm text-slate-500 mt-1">Bấm vào từng âm để xem khẩu hình và ví dụ chi tiết</p>
+        </div>
+        <div class="flex gap-4 text-sm font-medium">
+            <div class="flex items-center gap-2">
+                <span class="w-4 h-4 rounded-full bg-blue-100 border border-blue-400"></span>
+                <span class="text-blue-700">Vô thanh (Voiceless)</span>
+            </div>
+            <div class="flex items-center gap-2">
+                <span class="w-4 h-4 rounded-full bg-orange-100 border border-orange-400"></span>
+                <span class="text-orange-700">Hữu thanh (Voiced)</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- TABS MENU (Đã thêm) -->
+    <div class="max-w-7xl mx-auto mt-4 pt-2 border-t border-slate-100 flex gap-6">
+        <button id="tab-btn-1" class="pb-3 text-blue-600 border-b-2 border-blue-600 font-semibold transition-colors focus:outline-none">
+            Buổi 1: Phụ Âm
+        </button>
+        <button id="tab-btn-2" class="pb-3 text-slate-500 hover:text-slate-800 border-b-2 border-transparent font-medium transition-colors focus:outline-none">
+            Buổi 2: Các Dạng Bài 2
+        </button>
+    </div>
+</header>
+
+<main class="flex-grow overflow-hidden relative">
+    
+    <!-- BUỔI 1 -->
+    <div id="session-1" class="h-full flex flex-col lg:flex-row max-w-7xl mx-auto w-full p-4 lg:p-6 gap-6">
+    
+    <!-- Lưới danh sách các âm (Bên trái) -->
+    <div class="w-full lg:w-3/5 xl:w-2/3 flex flex-col h-full overflow-y-auto pr-2 detail-scroll pb-10 lg:pb-0">
+        <div class="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-6 gap-3 lg:gap-4" id="phoneme-grid">
+            <!-- Buttons will be generated here by JS -->
+        </div>
+        
+        <div class="mt-8 bg-white p-5 rounded-xl shadow-sm border border-slate-200">
+            <h3 class="font-semibold text-lg text-slate-800 mb-2">💡 Mẹo luyện tập:</h3>
+            <p class="text-slate-600 text-sm leading-relaxed">
+                Khi luyện tập, hãy đặt tay lên thanh quản (yết hầu) của bạn. <br>
+                - Với âm <strong class="text-blue-600">Vô thanh</strong>: Bạn sẽ chỉ nghe tiếng gió bật ra, cổ họng <strong>không rung</strong>.<br>
+                - Với âm <strong class="text-orange-600">Hữu thanh</strong>: Bạn sẽ cảm nhận rõ cổ họng mình <strong>đang rung lên</strong>.
+            </p>
+        </div>
+    </div>
+
+    <!-- Khung hiển thị chi tiết (Bên phải) -->
+    <div class="w-full lg:w-2/5 xl:w-1/3 flex-shrink-0 h-full">
+        <div class="bg-white rounded-2xl shadow-lg border border-slate-200 h-full flex flex-col overflow-hidden">
+            <div class="p-6 md:p-8 flex-grow overflow-y-auto detail-scroll" id="detail-panel">
+                <!-- Content injected by JS -->
+            </div>
+        </div>
+    </div>
+
+    </div> <!-- Đóng BUỔI 1 -->
+
+    <!-- BUỔI 2 -->
+    <div id="session-2" class="h-full hidden overflow-y-auto max-w-7xl mx-auto w-full p-4 lg:p-6 pb-10">
+        <div class="bg-white p-6 md:p-10 rounded-2xl shadow-sm border border-slate-200 h-full flex flex-col">
+            <div class="border-b border-slate-100 pb-5 mb-6 flex flex-col md:flex-row md:items-center justify-between gap-4">
+                <div>
+                    <h2 class="text-2xl font-bold text-slate-800">Nội dung Buổi 2: Nguyên Âm (Vowels)</h2>
+                    <p class="text-sm text-slate-500 mt-1">Giao diện chờ sẵn để bạn chèn các bài tập hoặc bảng nguyên âm vào đây.</p>
+                </div>
+                <span class="bg-rose-100 text-rose-700 px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wide self-start md:self-auto shrink-0">Layout Mới</span>
+            </div>
+            
+            <!-- Khu vực bạn có thể code thêm bài học mới -->
+            <div class="flex-grow bg-slate-50 rounded-xl border-2 border-dashed border-slate-300 p-8 flex flex-col items-center justify-center text-center">
+                <div class="w-16 h-16 bg-white rounded-full shadow-sm border border-slate-100 flex items-center justify-center mb-4">
+                    <svg class="w-8 h-8 text-indigo-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4"></path></svg>
+                </div>
+                <h3 class="text-xl font-bold text-slate-700 mb-2">Khu vực phát triển Bài 2</h3>
+                <p class="text-slate-500 max-w-lg mb-8 leading-relaxed">
+                    Cấu trúc chuyển đổi Tab đã hoạt động. Tại vùng màu xám này, bạn có thể thay thế bằng code HTML/JS của bảng Nguyên âm (Monophthongs/Diphthongs), bài test trắc nghiệm, hoặc trò chơi ghép từ.
+                </p>
+                
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4 w-full max-w-2xl text-left">
+                    <div class="bg-white p-5 rounded-lg border border-slate-200 shadow-sm transition-transform hover:-translate-y-1">
+                        <span class="text-xl font-serif text-blue-600 font-bold">/iː/</span>
+                        <h4 class="font-bold text-slate-800 mt-2">Nguyên âm dài</h4>
+                        <p class="text-sm text-slate-500 mt-1">VD: s<strong class="text-slate-800">ee</strong>, f<strong class="text-slate-800">ee</strong>l, p<strong class="text-slate-800">eo</strong>ple</p>
+                    </div>
+                    <div class="bg-white p-5 rounded-lg border border-slate-200 shadow-sm transition-transform hover:-translate-y-1">
+                        <span class="text-xl font-serif text-orange-600 font-bold">/aɪ/</span>
+                        <h4 class="font-bold text-slate-800 mt-2">Nguyên âm đôi</h4>
+                        <p class="text-sm text-slate-500 mt-1">VD: m<strong class="text-slate-800">y</strong>, t<strong class="text-slate-800">i</strong>me, d<strong class="text-slate-800">ie</strong></p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+</main>
+
+<script>
+    const consonantsData = [
+        {
+            symbol: "p",
+            voicing: "Vô thanh",
+            voicingClass: "voiceless",
+            place: "Hai môi",
+            manner: "Tắc",
+            mouth: "Mím chặt hai môi để chặn luồng hơi, sau đó mở đột ngột để bật hơi ra ngoài một cách dứt khoát.",
+            examples: [
+                { pos: "Đầu từ", word: "pen", ipa: "/pen/" },
+                { pos: "Giữa từ", word: "apple", ipa: "/ˈæp.əl/" },
+                { pos: "Cuối từ", word: "cup", ipa: "/kʌp/" }
+            ]
+        },
+        {
+            symbol: "b",
+            voicing: "Hữu thanh",
+            voicingClass: "voiced",
+            place: "Hai môi",
+            manner: "Tắc",
+            mouth: "Giống âm /p/, mím chặt môi chặn hơi rồi bật ra, nhưng đồng thời rung dây thanh quản tạo âm thanh.",
+            examples: [
+                { pos: "Đầu từ", word: "bus", ipa: "/bʌs/" },
+                { pos: "Giữa từ", word: "about", ipa: "/əˈbaʊt/" },
+                { pos: "Cuối từ", word: "web", ipa: "/web/" }
+            ]
+        },
+        {
+            symbol: "t",
+            voicing: "Vô thanh",
+            voicingClass: "voiceless",
+            place: "Chân răng",
+            manner: "Tắc",
+            mouth: "Đặt đầu lưỡi chạm vào phần nướu (chân răng) hàm trên. Nén hơi và bật mạnh lưỡi xuống, không rung thanh quản.",
+            examples: [
+                { pos: "Đầu từ", word: "test", ipa: "/test/" },
+                { pos: "Giữa từ", word: "water", ipa: "/ˈwɑː.t̬ɚ/" },
+                { pos: "Cuối từ", word: "cat", ipa: "/kæt/" }
+            ]
+        },
+        {
+            symbol: "d",
+            voicing: "Hữu thanh",
+            voicingClass: "voiced",
+            place: "Chân răng",
+            manner: "Tắc",
+            mouth: "Khẩu hình giống hệt /t/ (đầu lưỡi chạm chân răng trên), bật lưỡi xuống nhưng có rung thanh quản.",
+            examples: [
+                { pos: "Đầu từ", word: "data", ipa: "/ˈdeɪ.t̬ə/" },
+                { pos: "Giữa từ", word: "coding", ipa: "/ˈkoʊ.dɪŋ/" },
+                { pos: "Cuối từ", word: "bed", ipa: "/bed/" }
+            ]
+        },
+        {
+            symbol: "k",
+            voicing: "Vô thanh",
+            voicingClass: "voiceless",
+            place: "Ngạc mềm",
+            manner: "Tắc",
+            mouth: "Nâng cuống lưỡi chạm vào ngạc mềm ở sâu trên vòm miệng chặn hơi, rồi hạ xuống bật mạnh hơi ra.",
+            examples: [
+                { pos: "Đầu từ", word: "camera", ipa: "/ˈkæm.rə/" },
+                { pos: "Giữa từ", word: "focus", ipa: "/ˈfoʊ.kəs/" },
+                { pos: "Cuối từ", word: "back", ipa: "/bæk/" }
+            ]
+        },
+        {
+            symbol: "g",
+            voicing: "Hữu thanh",
+            voicingClass: "voiced",
+            place: "Ngạc mềm",
+            manner: "Tắc",
+            mouth: "Khẩu hình giống /k/ nhưng bạn phải tạo âm thanh từ cổ họng (rung thanh quản).",
+            examples: [
+                { pos: "Đầu từ", word: "game", ipa: "/ɡeɪm/" },
+                { pos: "Giữa từ", word: "ago", ipa: "/əˈɡoʊ/" },
+                { pos: "Cuối từ", word: "bug", ipa: "/bʌɡ/" }
+            ]
+        },
+        {
+            symbol: "f",
+            voicing: "Vô thanh",
+            voicingClass: "voiceless",
+            place: "Môi - răng",
+            manner: "Xát",
+            mouth: "Răng cửa hàm trên chạm nhẹ vào môi dưới. Đẩy luồng hơi đi qua khe hở giữa răng và môi tạo tiếng xì xát.",
+            examples: [
+                { pos: "Đầu từ", word: "film", ipa: "/fɪlm/" },
+                { pos: "Giữa từ", word: "before", ipa: "/bɪˈfɔːr/" },
+                { pos: "Cuối từ", word: "half", ipa: "/hæf/" }
+            ]
+        },
+        {
+            symbol: "v",
+            voicing: "Hữu thanh",
+            voicingClass: "voiced",
+            place: "Môi - răng",
+            manner: "Xát",
+            mouth: "Khẩu hình giống /f/ (răng trên chạm môi dưới) nhưng đẩy hơi và rung cổ họng cùng lúc.",
+            examples: [
+                { pos: "Đầu từ", word: "view", ipa: "/vjuː/" },
+                { pos: "Giữa từ", word: "seven", ipa: "/ˈsev.ən/" },
+                { pos: "Cuối từ", word: "have", ipa: "/hæv/" }
+            ]
+        },
+        {
+            symbol: "θ",
+            voicing: "Vô thanh",
+            voicingClass: "voiceless",
+            place: "Răng",
+            manner: "Xát",
+            mouth: "Đặt hờ đầu lưỡi giữa răng cửa trên và dưới. Thổi luồng hơi mỏng qua kẽ răng, lưỡi không di chuyển.",
+            examples: [
+                { pos: "Đầu từ", word: "think", ipa: "/θɪŋk/" },
+                { pos: "Giữa từ", word: "nothing", ipa: "/ˈnʌθ.ɪŋ/" },
+                { pos: "Cuối từ", word: "bath", ipa: "/bæθ/" }
+            ]
+        },
+        {
+            symbol: "ð",
+            voicing: "Hữu thanh",
+            voicingClass: "voiced",
+            place: "Răng",
+            manner: "Xát",
+            mouth: "Khẩu hình giống /θ/ (thè lưỡi giữa 2 hàm răng) nhưng bạn tạo âm thanh bằng cách rung thanh quản.",
+            examples: [
+                { pos: "Đầu từ", word: "this", ipa: "/ðɪs/" },
+                { pos: "Giữa từ", word: "mother", ipa: "/ˈmʌð.ɚ/" },
+                { pos: "Cuối từ", word: "breathe", ipa: "/briːð/" }
+            ]
+        },
+        {
+            symbol: "s",
+            voicing: "Vô thanh",
+            voicingClass: "voiceless",
+            place: "Chân răng",
+            manner: "Xát",
+            mouth: "Khép hai hàm răng lại, khóe miệng kéo nhẹ sang hai bên. Đẩy luồng hơi ma sát qua kẽ răng ra ngoài.",
+            examples: [
+                { pos: "Đầu từ", word: "system", ipa: "/ˈsɪs.təm/" },
+                { pos: "Giữa từ", word: "design", ipa: "/dɪˈzaɪn/" },
+                { pos: "Cuối từ", word: "bus", ipa: "/bʌs/" }
+            ]
+        },
+        {
+            symbol: "z",
+            voicing: "Hữu thanh",
+            voicingClass: "voiced",
+            place: "Chân răng",
+            manner: "Xát",
+            mouth: "Khẩu hình giống /s/ (hai hàm răng khép), nhưng đẩy hơi kèm theo độ rung mạnh của cổ họng.",
+            examples: [
+                { pos: "Đầu từ", word: "zoo", ipa: "/zuː/" },
+                { pos: "Giữa từ", word: "easy", ipa: "/ˈiː.zi/" },
+                { pos: "Cuối từ", word: "is", ipa: "/ɪz/" }
+            ]
+        },
+        {
+            symbol: "ʃ",
+            voicing: "Vô thanh",
+            voicingClass: "voiceless",
+            place: "Ngạc cứng",
+            manner: "Xát",
+            mouth: "Chu môi tròn trĩnh ra phía trước (như đang huýt sáo), nâng mặt lưỡi lên gần vòm miệng trên, đẩy hơi mạnh ra.",
+            examples: [
+                { pos: "Đầu từ", word: "share", ipa: "/ʃer/" },
+                { pos: "Giữa từ", word: "action", ipa: "/ˈæk.ʃən/" },
+                { pos: "Cuối từ", word: "fish", ipa: "/fɪʃ/" }
+            ]
+        },
+        {
+            symbol: "ʒ",
+            voicing: "Hữu thanh",
+            voicingClass: "voiced",
+            place: "Ngạc cứng",
+            manner: "Xát",
+            mouth: "Khẩu hình chu môi giống /ʃ/ nhưng rung cổ họng. Âm thanh nghe tương tự chữ 'gi' trong tiếng Việt nhưng rung hơn.",
+            examples: [
+                { pos: "Đầu từ", word: "(Hiếm gặp)", ipa: "-" },
+                { pos: "Giữa từ", word: "vision", ipa: "/ˈvɪʒ.ən/" },
+                { pos: "Cuối từ", word: "rouge", ipa: "/ruːʒ/" }
+            ]
+        },
+        {
+            symbol: "h",
+            voicing: "Vô thanh",
+            voicingClass: "voiceless",
+            place: "Thanh hầu",
+            manner: "Xát",
+            mouth: "Miệng mở hờ tự nhiên, lưỡi thả lỏng. Đẩy hơi nhẹ từ sâu trong cổ họng ra như đang thở dài.",
+            examples: [
+                { pos: "Đầu từ", word: "help", ipa: "/help/" },
+                { pos: "Giữa từ", word: "behind", ipa: "/bɪˈhaɪnd/" },
+                { pos: "Cuối từ", word: "(Không có)", ipa: "-" }
+            ]
+        },
+        {
+            symbol: "tʃ",
+            voicing: "Vô thanh",
+            voicingClass: "voiceless",
+            place: "Ngạc cứng",
+            manner: "Tắc - Xát",
+            mouth: "Bắt đầu bằng vị trí của âm /t/ (chặn hơi ở chân răng), sau đó chuyển ngay sang vị trí của /ʃ/ (chu môi) nhả hơi dứt khoát.",
+            examples: [
+                { pos: "Đầu từ", word: "chat", ipa: "/tʃæt/" },
+                { pos: "Giữa từ", word: "picture", ipa: "/ˈpɪk.tʃɚ/" },
+                { pos: "Cuối từ", word: "watch", ipa: "/wɑːtʃ/" }
+            ]
+        },
+        {
+            symbol: "dʒ",
+            voicing: "Hữu thanh",
+            voicingClass: "voiced",
+            place: "Ngạc cứng",
+            manner: "Tắc - Xát",
+            mouth: "Khẩu hình giống /tʃ/ nhưng rung cổ họng. Nghe hơi giống âm 'tr' / 'gi' mạnh của tiếng Việt nhưng chu môi.",
+            examples: [
+                { pos: "Đầu từ", word: "job", ipa: "/dʒɑːb/" },
+                { pos: "Giữa từ", word: "project", ipa: "/ˈprɑː.dʒekt/" },
+                { pos: "Cuối từ", word: "age", ipa: "/eɪdʒ/" }
+            ]
+        },
+        {
+            symbol: "m",
+            voicing: "Hữu thanh",
+            voicingClass: "voiced",
+            place: "Hai môi",
+            manner: "Mũi",
+            mouth: "Mím hai môi lại. Thay vì đẩy hơi ra miệng, hơi và âm thanh sẽ được đẩy lên thoát ra bằng đường mũi.",
+            examples: [
+                { pos: "Đầu từ", word: "macro", ipa: "/ˈmæk.roʊ/" },
+                { pos: "Giữa từ", word: "summer", ipa: "/ˈsʌm.ɚ/" },
+                { pos: "Cuối từ", word: "time", ipa: "/taɪm/" }
+            ]
+        },
+        {
+            symbol: "n",
+            voicing: "Hữu thanh",
+            voicingClass: "voiced",
+            place: "Chân răng",
+            manner: "Mũi",
+            mouth: "Đầu lưỡi chạm hẳn lên nướu hàm trên để chặn miệng. Hơi và âm thanh thoát ra bằng đường mũi.",
+            examples: [
+                { pos: "Đầu từ", word: "network", ipa: "/ˈnet.wɝːk/" },
+                { pos: "Giữa từ", word: "any", ipa: "/ˈen.i/" },
+                { pos: "Cuối từ", word: "run", ipa: "/rʌn/" }
+            ]
+        },
+        {
+            symbol: "ŋ",
+            voicing: "Hữu thanh",
+            voicingClass: "voiced",
+            place: "Ngạc mềm",
+            manner: "Mũi",
+            mouth: "Nâng cuống lưỡi lên chạm ngạc mềm (như chuẩn bị đọc chữ 'ng'). Hơi và âm đi ra bằng mũi.",
+            examples: [
+                { pos: "Đầu từ", word: "(Không có)", ipa: "-" },
+                { pos: "Giữa từ", word: "single", ipa: "/ˈsɪŋ.ɡəl/" },
+                { pos: "Cuối từ", word: "wrong", ipa: "/rɑːŋ/" }
+            ]
+        },
+        {
+            symbol: "l",
+            voicing: "Hữu thanh",
+            voicingClass: "voiced",
+            place: "Chân răng",
+            manner: "Lỏng / Tiếp cận",
+            mouth: "Đầu lưỡi chạm mạnh vào nướu hàm trên. Hơi và âm thanh thoát ra dễ dàng qua hai bên hông lưỡi.",
+            examples: [
+                { pos: "Đầu từ", word: "link", ipa: "/lɪŋk/" },
+                { pos: "Giữa từ", word: "color", ipa: "/ˈkʌl.ɚ/" },
+                { pos: "Cuối từ", word: "tool", ipa: "/tuːl/" }
+            ]
+        },
+        {
+            symbol: "r",
+            voicing: "Hữu thanh",
+            voicingClass: "voiced",
+            place: "Sau chân răng",
+            manner: "Lỏng / Tiếp cận",
+            mouth: "Cong cuộn đầu lưỡi về phía sau vòm miệng trên (lưu ý lưỡi KHÔNG chạm vào vòm miệng), chu nhẹ môi.",
+            examples: [
+                { pos: "Đầu từ", word: "rice", ipa: "/raɪs/" },
+                { pos: "Giữa từ", word: "error", ipa: "/ˈer.ɚ/" },
+                { pos: "Cuối từ", word: "car", ipa: "/kɑːr/" }
+            ]
+        },
+        {
+            symbol: "w",
+            voicing: "Hữu thanh",
+            voicingClass: "voiced",
+            place: "Môi - Ngạc mềm",
+            manner: "Tiếp cận",
+            mouth: "Chu môi rất tròn trĩnh ra phía trước, sau đó mở mồm và nhả âm. Nghe giống âm 'u' ngắn chuyển nhanh sang âm kế.",
+            examples: [
+                { pos: "Đầu từ", word: "web", ipa: "/web/" },
+                { pos: "Giữa từ", word: "away", ipa: "/əˈweɪ/" },
+                { pos: "Cuối từ", word: "(Không có)", ipa: "-" }
+            ]
+        },
+        {
+            symbol: "j",
+            voicing: "Hữu thanh",
+            voicingClass: "voiced",
+            place: "Ngạc cứng",
+            manner: "Tiếp cận",
+            mouth: "Mặt lưỡi nâng cao áp sát ngạc cứng, miệng mở mỉm cười nhẹ. Nghe giống âm 'i' ngắn chuyển nhanh. (Đọc giống 'd' miền Tây).",
+            examples: [
+                { pos: "Đầu từ", word: "yes", ipa: "/jes/" },
+                { pos: "Giữa từ", word: "computer", ipa: "/kəmˈpjuː.t̬ɚ/" },
+                { pos: "Cuối từ", word: "(Không có)", ipa: "-" }
+            ]
+        }
+    ];
+
+    const gridContainer = document.getElementById('phoneme-grid');
+    const detailPanel = document.getElementById('detail-panel');
+    let activeButton = null;
+
+    function renderGrid() {
+        consonantsData.forEach((item, index) => {
+            const btn = document.createElement('button');
+            const baseColors = item.voicingClass === 'voiceless' 
+                ? 'bg-blue-50 text-blue-700 border-blue-200 hover:bg-blue-100 hover:border-blue-300' 
+                : 'bg-orange-50 text-orange-700 border-orange-200 hover:bg-orange-100 hover:border-orange-300';
+            
+            btn.className = `phoneme-btn w-full aspect-square md:aspect-auto md:h-20 rounded-xl border-2 flex flex-col items-center justify-center cursor-pointer ${baseColors}`;
+            btn.dataset.symbol = item.symbol;
+            
+            btn.innerHTML = `
+                <span class="text-3xl md:text-2xl lg:text-3xl font-serif font-medium">/${item.symbol}/</span>
+            `;
+
+            btn.addEventListener('click', () => {
+                if(activeButton) {
+                    activeButton.classList.remove('active-voiceless', 'active-voiced');
+                }
+                const activeClass = item.voicingClass === 'voiceless' ? 'active-voiceless' : 'active-voiced';
+                btn.classList.add(activeClass);
+                activeButton = btn;
+                renderDetails(item);
+            });
+
+            gridContainer.appendChild(btn);
+
+            // Auto click the first one on load
+            if(index === 0) {
+                btn.click();
+            }
+        });
+    }
+
+    function renderDetails(data) {
+        const badgeColor = data.voicingClass === 'voiceless' 
+            ? 'bg-blue-100 text-blue-700 border-blue-200' 
+            : 'bg-orange-100 text-orange-700 border-orange-200';
+            
+        const themeColorText = data.voicingClass === 'voiceless' ? 'text-blue-600' : 'text-orange-600';
+        
+        let examplesHTML = '';
+        data.examples.forEach(ex => {
+            const isEmpty = ex.word === "(Không có)" || ex.word === "(Hiếm gặp)";
+            const wordDisplay = isEmpty ? `<span class="text-slate-400 italic">${ex.word}</span>` : `<span class="font-bold text-slate-800 text-lg">${ex.word}</span>`;
+            const ipaDisplay = isEmpty ? "" : `<span class="font-serif text-slate-500">${ex.ipa}</span>`;
+            
+            examplesHTML += `
+                <div class="bg-slate-50 border border-slate-100 p-3 rounded-lg flex flex-col items-center text-center">
+                    <span class="text-xs uppercase font-semibold text-slate-400 mb-1 tracking-wider">${ex.pos}</span>
+                    ${wordDisplay}
+                    ${ipaDisplay}
+                </div>
+            `;
+        });
+
+        detailPanel.innerHTML = `
+            <div class="flex items-center gap-4 border-b border-slate-100 pb-5 mb-5">
+                <div class="w-20 h-20 bg-slate-50 rounded-2xl flex items-center justify-center border border-slate-200 flex-shrink-0 shadow-inner">
+                    <span class="text-5xl font-serif font-semibold text-slate-800">/${data.symbol}/</span>
+                </div>
+                <div>
+                    <h2 class="text-2xl font-bold text-slate-800 mb-2">Chi tiết âm</h2>
+                    <div class="flex flex-wrap gap-2">
+                        <span class="px-2.5 py-1 text-xs font-semibold rounded-md border ${badgeColor}">
+                            ${data.voicing}
+                        </span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="space-y-5">
+                <div class="grid grid-cols-2 gap-4">
+                    <div class="bg-slate-50 p-3 rounded-lg border border-slate-100">
+                        <span class="block text-xs font-semibold text-slate-400 uppercase mb-1">Vị trí cấu âm</span>
+                        <span class="font-medium text-slate-700">${data.place}</span>
+                    </div>
+                    <div class="bg-slate-50 p-3 rounded-lg border border-slate-100">
+                        <span class="block text-xs font-semibold text-slate-400 uppercase mb-1">Cách thức phát âm</span>
+                        <span class="font-medium text-slate-700">${data.manner}</span>
+                    </div>
+                </div>
+
+                <div>
+                    <h4 class="text-sm font-bold text-slate-800 uppercase tracking-wide flex items-center gap-2 mb-2">
+                        <svg class="w-4 h-4 ${themeColorText}" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM7 9a1 1 0 100-2 1 1 0 000 2zm7-1a1 1 0 11-2 0 1 1 0 012 0zm-7.536 5.879a1 1 0 001.415 0 3 3 0 014.242 0 1 1 0 001.415-1.415 5 5 0 00-7.072 0 1 1 0 000 1.415z" clip-rule="evenodd"></path></svg>
+                        Khẩu hình miệng
+                    </h4>
+                    <p class="text-slate-600 leading-relaxed text-[15px] bg-blue-50/50 p-4 rounded-xl border border-blue-50">
+                        ${data.mouth}
+                    </p>
+                </div>
+
+                <div>
+                    <h4 class="text-sm font-bold text-slate-800 uppercase tracking-wide flex items-center gap-2 mb-3 mt-6">
+                        <svg class="w-4 h-4 ${themeColorText}" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M11.3 1.046A1 1 0 0112 2v5h4a1 1 0 01.82 1.573l-7 10A1 1 0 018 18v-5H4a1 1 0 01-.82-1.573l7-10a1 1 0 011.12-.381z" clip-rule="evenodd"></path></svg>
+                        Ví dụ từ vựng
+                    </h4>
+                    <div class="grid grid-cols-3 gap-2 md:gap-3">
+                        ${examplesHTML}
+                    </div>
+                </div>
+            </div>
+        `;
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+        renderGrid();
+        initTabs(); // Gọi hàm kích hoạt Tab
+    });
+
+    // Hàm quản lý chuyển đổi giữa Buổi 1 và Buổi 2
+    function initTabs() {
+        const tab1 = document.getElementById('tab-btn-1');
+        const tab2 = document.getElementById('tab-btn-2');
+        const session1 = document.getElementById('session-1');
+        const session2 = document.getElementById('session-2');
+
+        tab1.addEventListener('click', () => {
+            // Style tabs
+            tab1.className = "pb-3 text-blue-600 border-b-2 border-blue-600 font-semibold transition-colors focus:outline-none";
+            tab2.className = "pb-3 text-slate-500 hover:text-slate-800 border-b-2 border-transparent font-medium transition-colors focus:outline-none";
+            
+            // Show Session 1, Hide Session 2
+            session1.classList.remove('hidden');
+            session1.classList.add('flex');
+            session2.classList.add('hidden');
+            session2.classList.remove('block');
+        });
+
+        tab2.addEventListener('click', () => {
+            // Style tabs
+            tab2.className = "pb-3 text-blue-600 border-b-2 border-blue-600 font-semibold transition-colors focus:outline-none";
+            tab1.className = "pb-3 text-slate-500 hover:text-slate-800 border-b-2 border-transparent font-medium transition-colors focus:outline-none";
+            
+            // Show Session 2, Hide Session 1
+            session2.classList.remove('hidden');
+            session2.classList.add('block');
+            session1.classList.add('hidden');
+            session1.classList.remove('flex');
+        });
+    }
+</script>
+</body>
+</html>
